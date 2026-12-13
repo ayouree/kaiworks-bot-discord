@@ -1,0 +1,202 @@
+import express from "express";
+
+import {createBlueprintBuild} from "../services/buildService.js";
+
+import {generateBlueprint} from "../services/aiService.js";
+
+const app = express();
+
+const PORT = process.env.API_PORT || 3000;
+
+/*
+ * ============================================================
+ * MIDDLEWARE
+ * ============================================================
+ */
+
+app.use(
+  express.json({
+    limit: "1mb",
+  })
+);
+
+/*
+ * ============================================================
+ * HEALTH CHECK
+ * ============================================================
+ */
+
+app.get("/api/health", (req, res) => {
+  return res.json({
+    success: true,
+    service: "KaiWorks API",
+    status: "online",
+  });
+});
+
+/*
+ * ============================================================
+ * CREATE BUILD
+ * ============================================================
+ *
+ * POST /api/build
+ *
+ * Body:
+ *
+ * {
+ *     "blueprint": {
+ *         ...
+ *     }
+ * }
+ */
+
+app.post("/api/build", (req, res) => {
+  try {
+    const {blueprint} = req.body;
+
+    /*
+     * ------------------------------------------------
+     * Blueprint tidak tersedia
+     * ------------------------------------------------
+     */
+
+    if (!blueprint) {
+      return res.status(400).json({
+        success: false,
+
+        error: "Blueprint tidak tersedia.",
+      });
+    }
+
+    /*
+     * ------------------------------------------------
+     * Create Build
+     * ------------------------------------------------
+     */
+
+    const result = createBlueprintBuild(blueprint);
+
+    /*
+     * ------------------------------------------------
+     * Build gagal
+     * ------------------------------------------------
+     */
+
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+
+    /*
+     * ------------------------------------------------
+     * Build berhasil
+     * ------------------------------------------------
+     */
+
+    return res.status(201).json({
+      success: true,
+
+      buildCode: result.buildCode,
+
+      createdAt: result.createdAt,
+
+      expiresAt: result.expiresAt,
+
+      stats: result.stats,
+
+      warnings: result.warnings || [],
+    });
+  } catch (error) {
+    console.error("[KaiWorks API] Create build error:", error);
+
+    return res.status(500).json({
+      success: false,
+
+      error: "Internal server error.",
+    });
+  }
+});
+
+/*
+ * ============================================================
+ * AI BLUEPRINT GENERATOR
+ * ============================================================
+ *
+ * POST /api/ai/generate
+ */
+
+app.post("/api/ai/generate", async (req, res) => {
+  try {
+    const {serverType, serverName, description} = req.body;
+
+    if (!serverType) {
+      return res.status(400).json({
+        success: false,
+        error: "serverType wajib diisi.",
+      });
+    }
+
+    if (!serverName) {
+      return res.status(400).json({
+        success: false,
+        error: "serverName wajib diisi.",
+      });
+    }
+
+    if (!description) {
+      return res.status(400).json({
+        success: false,
+        error: "description wajib diisi.",
+      });
+    }
+
+    const blueprint = await generateBlueprint({
+      serverType,
+      serverName,
+      description,
+    });
+
+    const result = createBlueprintBuild(blueprint);
+
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+
+    return res.status(201).json({
+      success: true,
+
+      buildCode: result.buildCode,
+
+      createdAt: result.createdAt,
+
+      expiresAt: result.expiresAt,
+
+      stats: result.stats,
+
+      warnings: result.warnings || [],
+
+      blueprint,
+    });
+  } catch (error) {
+    console.error("[KaiWorks AI] Generation error:", error);
+
+    return res.status(500).json({
+      success: false,
+
+      error: error.message || "Gagal membuat blueprint.",
+    });
+  }
+});
+
+/*
+ * ============================================================
+ * START SERVER
+ * ============================================================
+ */
+
+export function startApiServer() {
+  app.listen(PORT, () => {
+    console.log(`[KaiWorks API] Server running on port ${PORT}`);
+  });
+}
+
+export default app;

@@ -1,0 +1,22 @@
+export const ECONOMY_CONFIG = {
+  DAILY_REWARD: 10,
+
+  TIMEZONE: "Asia/Jakarta",
+
+  DAILY_RESET_HOUR: 12,
+
+  DAILY_RESET_MINUTE: 0,
+};
+
+export const GAME_CONFIG = {
+  MIN_BET: 1,
+  MAX_BET: 1000000,
+
+  CHOICE_TIMEOUT_MS: 30000,
+};
+
+
+export const MULTIPLAYER_CONFIG = {
+  CHALLENGE_TIMEOUT_MS: 60_000,
+  GAME_TIMEOUT_MS: 60_000,
+};
