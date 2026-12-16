@@ -4,6 +4,8 @@ import {createBlueprintBuild} from "../services/buildService.js";
 
 import {generateBlueprint} from "../services/aiService.js";
 
+import {apiAuth} from "./middleware/apiAuth.js";
+
 const app = express();
 
 const PORT = process.env.API_PORT || 3000;
@@ -19,6 +21,20 @@ app.use(
     limit: "1mb",
   })
 );
+
+/*
+ * ============================================================
+ * AUTENTIKASI API
+ * ============================================================
+ *
+ * Semua endpoint /api/* membutuhkan header:
+ *
+ *   Authorization: Bearer <API_AUTH_TOKEN>
+ *
+ * API_AUTH_TOKEN diatur di .env. Lihat api/middleware/apiAuth.js.
+ */
+
+app.use("/api", apiAuth);
 
 /*
  * ============================================================

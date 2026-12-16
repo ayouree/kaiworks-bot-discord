@@ -1,16 +1,60 @@
-import {GoogleGenAI} from "@google/genai";
+const apiKey = process.env.HMS_API_KEY;
 
-const apiKey = process.env.GEMINI_API_KEY;
+const baseUrl = (process.env.HMS_BASE_URL || "https://100milionseek.top/v1").replace(/\/+$/, "");
 
-const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const model = process.env.HMS_MODEL || "deepseek-v4.1-flash-free";
 
 if (!apiKey) {
-  throw new Error("GEMINI_API_KEY belum dikonfigurasi di .env");
+  throw new Error("HMS_API_KEY belum dikonfigurasi di .env");
 }
 
-const ai = new GoogleGenAI({
-  apiKey,
-});
+/*
+ * ============================================================
+ * 100MILIONSEEK (OpenAI-compatible) CHAT COMPLETION
+ * ============================================================
+ */
+
+async function chatCompletion(messages, {jsonMode = true} = {}) {
+  const body = {
+    model,
+    stream: false,
+    messages,
+  };
+
+  if (jsonMode) {
+    body.response_format = {type: "json_object"};
+  }
+
+  const response = await fetch(`${baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120000),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+
+    const error = new Error(`AI API error (${response.status}): ${errorText}`);
+
+    error.status = response.status;
+
+    throw error;
+  }
+
+  const data = await response.json();
+
+  const content = data?.choices?.[0]?.message?.content;
+
+  if (!content) {
+    throw new Error("AI tidak menghasilkan konten.");
+  }
+
+  return content;
+}
 
 /*
  * ============================================================
@@ -221,35 +265,57 @@ IMPORTANT RULES:
 14. The output is intended to be consumed directly
     by KaiWorks.
 
+JSON SCHEMA:
+${JSON.stringify(blueprintSchema, null, 2)}
+
 Generate a useful Discord server blueprint based on
 the user's request.
 `;
 
-  const response = await ai.models.generateContent({
-    model,
-
-    contents: prompt,
-
-    config: {
-      responseMimeType: "application/json",
-
-      responseSchema: blueprintSchema,
+  const messages = [
+    {
+      role: "system",
+      content:
+        "You are KaiWorks Blueprint Generator. " +
+        "Always answer with a single valid JSON object only, " +
+        "without markdown fences or any other text.",
     },
-  });
+    {
+      role: "user",
+      content: prompt,
+    },
+  ];
 
-  if (!response.text) {
-    throw new Error("Gemini tidak menghasilkan blueprint.");
+  let text;
+
+  try {
+    text = await chatCompletion(messages);
+  } catch (error) {
+    // Some providers/models reject response_format; retry once without it.
+    if (error.status !== 400) {
+      throw error;
+    }
+
+    text = await chatCompletion(messages, {jsonMode: false});
   }
 
   let blueprint;
 
   try {
-    blueprint = JSON.parse(response.text);
+    blueprint = JSON.parse(stripCodeFence(text));
   } catch (error) {
-    console.error("[KaiWorks AI] Invalid JSON from Gemini:", response.text);
+    console.error("[KaiWorks AI] Invalid JSON from AI:", text);
 
-    throw new Error("Gemini menghasilkan JSON yang tidak valid.");
+    throw new Error("AI menghasilkan JSON yang tidak valid.");
   }
 
   return blueprint;
+}
+
+function stripCodeFence(text) {
+  const trimmed = text.trim();
+
+  const match = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+
+  return match ? match[1] : trimmed;
 }
