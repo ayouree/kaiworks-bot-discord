@@ -38,13 +38,20 @@ client.on("error", (error) => {
 
 await client.login(token);
 client.once("ready", () => {
+  const totalMembers = client.guilds.cache.reduce(
+    (total, guild) => total + guild.memberCount,
+    0
+  );
+
   client.user.setPresence({
     activities: [
       {
-        name: "👁️ Watching Every Soul",
+        name: `👁️ Watching ${totalMembers.toLocaleString("en-US")} Soul's`,
         type: ActivityType.Watching,
       },
     ],
     status: "online",
   });
+
+  console.log(`[KaiWorks] Watching ${totalMembers} Souls`);
 });
