@@ -37,7 +37,10 @@ client.on("error", (error) => {
 });
 
 await client.login(token);
-client.once("ready", () => {
+
+const PRESENCE_UPDATE_INTERVAL = 5 * 60 * 1000; // 5 menit
+
+function updatePresence() {
   const totalMembers = client.guilds.cache.reduce(
     (total, guild) => total + guild.memberCount,
     0
@@ -54,4 +57,11 @@ client.once("ready", () => {
   });
 
   console.log(`[KaiWorks] Watching ${totalMembers} Souls`);
+}
+
+client.once("ready", () => {
+  updatePresence();
+
+  // Refresh activity berkala agar jumlah member selalu terbaru.
+  setInterval(updatePresence, PRESENCE_UPDATE_INTERVAL);
 });
