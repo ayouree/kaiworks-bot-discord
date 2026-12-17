@@ -79,24 +79,28 @@ async function playText(session, text) {
     synthesisTimeoutMs: 60000,
   });
 
-  await tts.setMetadata(
-    TTS_VOICE,
-    OUTPUT_FORMAT.WEBM_24KHZ_16BIT_MONO_OPUS
-  );
+  try {
+    await tts.setMetadata(
+      TTS_VOICE,
+      OUTPUT_FORMAT.WEBM_24KHZ_16BIT_MONO_OPUS
+    );
 
-  const {audioStream} = await tts.toStream(escapeXML(text), {
-    rate: 1.25,
-  });
+    const {audioStream} = tts.toStream(escapeXML(text), {
+      rate: 1.25,
+    });
 
-  const resource = createAudioResource(audioStream, {
-    inputType: StreamType.WebmOpus,
-  });
+    const resource = createAudioResource(audioStream, {
+      inputType: StreamType.WebmOpus,
+    });
 
-  const playback = waitForPlayback(session.player);
+    const playback = waitForPlayback(session.player);
 
-  session.player.play(resource);
+    session.player.play(resource);
 
-  await playback;
+    await playback;
+  } finally {
+    tts.close();
+  }
 }
 
 async function processQueue(session) {
@@ -219,6 +223,12 @@ export function enqueueTTSMessage(message) {
 
   if (!session) {
     console.log("[KaiWorks TTS] No active session.");
+    return;
+  }
+
+  // Hanya bacakan pesan dari text chat voice channel
+  // tempat KaiWorks bergabung.
+  if (message.channelId !== session.voiceChannelId) {
     return;
   }
 
