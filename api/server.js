@@ -2,6 +2,13 @@ import express from "express";
 
 import {createBlueprintBuild} from "../services/buildService.js";
 
+import {getBuildByCode} from "../services/buildCodeService.js";
+
+import {
+  isValidBuildCodeFormat,
+  normalizeBuildCode,
+} from "../utils/buildCodeUtils.js";
+
 import {generateBlueprint} from "../services/aiService.js";
 
 import {apiAuth} from "./middleware/apiAuth.js";
@@ -130,6 +137,40 @@ app.post("/api/build", (req, res) => {
       error: "Internal server error.",
     });
   }
+});
+
+/*
+ * ============================================================
+ * CEK STATUS BUILD CODE
+ * ============================================================
+ *
+ * GET /api/build/:code/status
+ *
+ * Dipakai website untuk memantau apakah Build Code masih ada.
+ * Build Code yang sudah dipakai (atau kedaluwarsa) dihapus dari
+ * database, jadi `exists: false` berarti kode sudah terpakai /
+ * tidak berlaku lagi.
+ */
+
+app.get("/api/build/:code/status", (req, res) => {
+  const buildCode = normalizeBuildCode(req.params.code);
+
+  if (!isValidBuildCodeFormat(buildCode)) {
+    return res.status(400).json({
+      success: false,
+      error: "Format Build Code tidak valid (contoh: KW-ABCDEFGH).",
+    });
+  }
+
+  const build = getBuildByCode(buildCode);
+
+  return res.json({
+    success: true,
+    buildCode,
+    exists: Boolean(build),
+    createdAt: build?.createdAt ?? null,
+    expiresAt: build?.expiresAt ?? null,
+  });
 });
 
 /*
