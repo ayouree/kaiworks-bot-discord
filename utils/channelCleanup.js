@@ -10,6 +10,27 @@ export function getExistingChannels(guild) {
 }
 
 /**
+ * Channel yang tidak boleh dihapus saat wipe:
+ * channel tempat command dijalankan, plus parent-nya
+ * jika command dijalankan di dalam thread.
+ */
+export function getProtectedChannelIds(channel) {
+  const ids = new Set();
+
+  if (!channel) {
+    return ids;
+  }
+
+  ids.add(channel.id);
+
+  if (channel.isThread() && channel.parentId) {
+    ids.add(channel.parentId);
+  }
+
+  return ids;
+}
+
+/**
  * Format daftar channel menjadi teks embed.
  */
 export function formatChannelList(channels, max = 10) {

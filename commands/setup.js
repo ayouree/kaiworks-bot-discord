@@ -12,6 +12,7 @@ import {deleteBuild} from "../services/buildCodeService.js";
 import {buildServer} from "../services/discordService.js";
 import {
   getExistingChannels,
+  getProtectedChannelIds,
   formatChannelList,
   deleteExistingChannels,
 } from "../utils/channelCleanup.js";
@@ -20,6 +21,7 @@ import {
   formatRoleList,
   deleteExistingRoles,
 } from "../utils/roleCleanup.js";
+import {promptDeleteTriggerChannel} from "../utils/triggerChannelPrompt.js";
 
 const data = new SlashCommandBuilder()
   .setName("setup")
@@ -123,9 +125,16 @@ async function execute(interaction) {
 
   // =========================================================
   // SNAPSHOT CHANNEL LAMA
+  //
+  // Channel tempat command dijalankan tidak ikut
+  // dihapus supaya balasan bot tetap bisa dikirim.
   // =========================================================
 
-  const existingChannels = getExistingChannels(interaction.guild);
+  const protectedChannelIds = getProtectedChannelIds(interaction.channel);
+
+  const existingChannels = getExistingChannels(interaction.guild).filter(
+    (channel) => !protectedChannelIds.has(channel.id)
+  );
 
   const existingRoles = getExistingRoles(interaction.guild);
 
@@ -141,7 +150,9 @@ async function execute(interaction) {
     .setDescription(
       "KaiWorks siap membangun server ini.\n\n" +
         "**Apakah semua channel & role lama ingin dihapus?**\n" +
-        "Channel dan role lama akan dihapus **sebelum** server dibangun.\n\n" +
+        "Channel dan role lama akan dihapus **sebelum** server dibangun.\n" +
+        "Channel tempat command ini dijalankan akan dipertahankan " +
+        "dan ditanyakan lagi setelah build selesai.\n\n" +
         "⚠️ Tindakan ini tidak dapat dibatalkan."
     )
     .addFields(
@@ -259,7 +270,8 @@ async function execute(interaction) {
       await buttonInteraction.update({
         content:
           "🔨 **KaiWorks sedang membangun server...**\n\n" +
-          "🗑️ Channel dan role lama akan dihapus **sebelum** server dibangun.\n\n" +
+          "🗑️ Channel dan role lama akan dihapus **sebelum** server dibangun.\n" +
+          "📌 Channel tempat command ini dijalankan tidak ikut dihapus.\n\n" +
           "⏳ Mohon tunggu...",
         embeds: [],
         components: [],
@@ -434,6 +446,7 @@ async function performBuild({
       console.error("[KaiWorks] Build failed:", error);
 
       // JANGAN delete Build Code
+      throw error;
     }
 
     console.log("[KaiWorks] Build completed successfully.");
@@ -516,11 +529,22 @@ async function performBuild({
       });
     }
 
-    await interaction.editReply({
-      content: "",
-      embeds: [successEmbed],
-      components: [],
-    });
+    if (deleteAfterBuild) {
+      // =====================================================
+      // TANYAKAN: HAPUS CHANNEL TRIGGER?
+      // =====================================================
+
+      await promptDeleteTriggerChannel({
+        interaction,
+        embed: successEmbed,
+      });
+    } else {
+      await interaction.editReply({
+        content: "",
+        embeds: [successEmbed],
+        components: [],
+      });
+    }
   } catch (error) {
     console.error("[KaiWorks Build Error]", error);
 
