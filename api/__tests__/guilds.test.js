@@ -6,13 +6,15 @@ process.env.HMS_API_KEY = "test-key";
 
 const {default: app} = await import("../server.js");
 
+const OWNER_ID = "owner-1";
+
 function fakeGuild(id, name, memberCount) {
   return {
     id,
     name,
     icon: id === "222" ? "abc" : null,
     memberCount,
-    ownerId: "owner-1",
+    ownerId: OWNER_ID,
     channels: {
       cache: new Map([
         ["c1", {id: "c1", type: 0}],
@@ -21,6 +23,16 @@ function fakeGuild(id, name, memberCount) {
       ]),
     },
     roles: {cache: new Map([["r1", {id: "r1"}], ["r2", {id: "r2"}]])},
+    members: {
+      cache: new Map(),
+      fetch: async (userId) => {
+        if (userId === OWNER_ID) {
+          return {permissions: {has: () => true}};
+        }
+
+        throw new Error("Unknown Member");
+      },
+    },
   };
 }
 
@@ -36,6 +48,11 @@ app.locals.client = {
 let server;
 let baseUrl;
 
+const authHeaders = {
+  Authorization: "Bearer test-token",
+  "X-Actor-Id": OWNER_ID,
+};
+
 before(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
@@ -45,9 +62,7 @@ before(async () => {
 after(() => server.close());
 
 test("GET /api/guilds mengembalikan daftar guild", async () => {
-  const res = await fetch(`${baseUrl}/api/guilds`, {
-    headers: {Authorization: "Bearer test-token"},
-  });
+  const res = await fetch(`${baseUrl}/api/guilds`, {headers: authHeaders});
 
   assert.equal(res.status, 200);
 
@@ -61,9 +76,7 @@ test("GET /api/guilds mengembalikan daftar guild", async () => {
 });
 
 test("GET /api/guilds/:id mengembalikan detail guild", async () => {
-  const res = await fetch(`${baseUrl}/api/guilds/111`, {
-    headers: {Authorization: "Bearer test-token"},
-  });
+  const res = await fetch(`${baseUrl}/api/guilds/111`, {headers: authHeaders});
 
   assert.equal(res.status, 200);
 
@@ -79,15 +92,48 @@ test("GET /api/guilds/:id mengembalikan detail guild", async () => {
 });
 
 test("GET /api/guilds/:id untuk guild yang tidak dikenal membalas 404", async () => {
-  const res = await fetch(`${baseUrl}/api/guilds/999`, {
+  const res = await fetch(`${baseUrl}/api/guilds/999`, {headers: authHeaders});
+
+  assert.equal(res.status, 404);
+});
+
+test("GET /api/guilds tanpa X-Actor-Id ditolak", async () => {
+  const res = await fetch(`${baseUrl}/api/guilds`, {
     headers: {Authorization: "Bearer test-token"},
   });
 
-  assert.equal(res.status, 404);
+  assert.equal(res.status, 401);
+});
+
+test("GET /api/guilds/:id oleh actor tanpa Manage Guild membalas 403", async () => {
+  const res = await fetch(`${baseUrl}/api/guilds/111`, {
+    headers: {
+      Authorization: "Bearer test-token",
+      "X-Actor-Id": "stranger",
+    },
+  });
+
+  assert.equal(res.status, 403);
 });
 
 test("GET /api/guilds tanpa token ditolak", async () => {
   const res = await fetch(`${baseUrl}/api/guilds`);
 
   assert.equal(res.status, 401);
+});
+
+test("rate limit per actor membalas 429 setelah 60 request", async () => {
+  const headers = {
+    Authorization: "Bearer test-token",
+    "X-Actor-Id": "rate-limit-user",
+  };
+
+  let lastStatus = 0;
+
+  for (let i = 0; i < 61; i++) {
+    const res = await fetch(`${baseUrl}/api/health`, {headers});
+    lastStatus = res.status;
+  }
+
+  assert.equal(lastStatus, 429);
 });
