@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "register": "node registerCommands.js"
+    "register": "node registerCommands.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@discordjs/opus": "^0.11.0",

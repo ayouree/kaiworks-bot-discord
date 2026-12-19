@@ -1,5 +1,7 @@
 import express from "express";
 
+import {ChannelType} from "discord.js";
+
 import {createBlueprintBuild} from "../services/buildService.js";
 
 import {getBuildByCode} from "../services/buildCodeService.js";
@@ -54,6 +56,74 @@ app.get("/api/health", (req, res) => {
     success: true,
     service: "KaiWorks API",
     status: "online",
+  });
+});
+
+/*
+ * ============================================================
+ * GUILD LIST & DETAIL
+ * ============================================================
+ */
+
+function serializeGuild(guild) {
+  return {
+    id: guild.id,
+    name: guild.name,
+    icon: guild.icon,
+    memberCount: guild.memberCount,
+  };
+}
+
+app.get("/api/guilds", (req, res) => {
+  const client = req.app.locals.client;
+
+  if (!client) {
+    return res
+      .status(503)
+      .json({success: false, error: "Bot client belum siap."});
+  }
+
+  const guilds = [...client.guilds.cache.values()].map(serializeGuild);
+
+  return res.json({success: true, data: {guilds}});
+});
+
+app.get("/api/guilds/:guildId", (req, res) => {
+  const client = req.app.locals.client;
+
+  if (!client) {
+    return res
+      .status(503)
+      .json({success: false, error: "Bot client belum siap."});
+  }
+
+  const guild = client.guilds.cache.get(req.params.guildId);
+
+  if (!guild) {
+    return res
+      .status(404)
+      .json({success: false, error: "Guild tidak ditemukan."});
+  }
+
+  const channels = [...guild.channels.cache.values()];
+
+  return res.json({
+    success: true,
+    data: {
+      guild: {
+        ...serializeGuild(guild),
+        ownerId: guild.ownerId,
+        counts: {
+          channels: channels.length,
+          text: channels.filter((c) => c.type === ChannelType.GuildText).length,
+          voice: channels.filter((c) => c.type === ChannelType.GuildVoice).length,
+          categories: channels.filter(
+            (c) => c.type === ChannelType.GuildCategory
+          ).length,
+          roles: guild.roles.cache.size,
+        },
+      },
+    },
   });
 });
 
@@ -250,7 +320,9 @@ app.post("/api/ai/generate", async (req, res) => {
  * ============================================================
  */
 
-export function startApiServer() {
+export function startApiServer(client) {
+  app.locals.client = client;
+
   app.listen(PORT, () => {
     console.log(`[KaiWorks API] Server running on port ${PORT}`);
   });

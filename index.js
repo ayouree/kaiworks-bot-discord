@@ -30,7 +30,7 @@ await loadCommands(client);
 await loadEvents(client);
 runMigrations();
 startCleanupService();
-startApiServer();
+startApiServer(client);
 
 client.on("error", (error) => {
   console.error("[Discord Client Error]", error);
