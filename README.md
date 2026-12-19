@@ -132,6 +132,8 @@ Authorization: Bearer <API_AUTH_TOKEN>
 | Method | Endpoint | Body | Fungsi |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | — | Cek status API |
+| `GET` | `/api/guilds` | — | Daftar server tempat bot berada |
+| `GET` | `/api/guilds/:guildId` | — | Detail server + jumlah channel/role |
 | `POST` | `/api/build` | `{ "blueprint": { ... } }` | Validasi blueprint & buat Build Code |
 | `POST` | `/api/ai/generate` | `{ "serverType": "...", "serverName": "...", "description": "..." }` | Generate blueprint dengan AI lalu buat Build Code |
 
