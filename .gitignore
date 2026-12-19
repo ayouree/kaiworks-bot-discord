@@ -4,3 +4,4 @@ node_modules/
 kaiworks.sqlite
 kaiworks.sqlite-shm
 kaiworks.sqlite-wal
+.superpowers/
