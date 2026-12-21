@@ -215,16 +215,14 @@ export async function startTTS(guild, voiceChannel, userId) {
 }
 
 export function enqueueTTSMessage(message) {
+  if (sessions.size === 0) return;
   if (!message.inGuild()) return;
   if (message.author.bot || message.webhookId) return;
   if (message.system) return;
 
   const session = sessions.get(message.guildId);
 
-  if (!session) {
-    console.log("[KaiWorks TTS] No active session.");
-    return;
-  }
+  if (!session) return;
 
   // Hanya bacakan pesan dari text chat voice channel
   // tempat KaiWorks bergabung.

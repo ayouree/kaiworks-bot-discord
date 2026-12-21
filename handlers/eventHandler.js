@@ -21,10 +21,18 @@ export async function loadEvents(client) {
       continue;
     }
 
+    const listener = async (...args) => {
+      try {
+        await event.execute(...args);
+      } catch (error) {
+        console.error(`[Event Error] ${event.name} (${file}):`, error);
+      }
+    };
+
     if (event.once) {
-      client.once(event.name, (...args) => event.execute(...args));
+      client.once(event.name, listener);
     } else {
-      client.on(event.name, (...args) => event.execute(...args));
+      client.on(event.name, listener);
     }
 
     console.log(`[Event Loaded] ${event.name}`);
