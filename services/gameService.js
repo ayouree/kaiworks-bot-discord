@@ -79,7 +79,7 @@ export function createGame(userId, gameType, stake) {
   })();
 }
 
-export function settleGame(gameId, outcome) {
+export function settleGame(gameId, outcome, customPayout = null) {
   if (!["win", "loss", "draw"].includes(outcome)) {
     throw new Error("INVALID_GAME_OUTCOME");
   }
@@ -105,7 +105,13 @@ export function settleGame(gameId, outcome) {
 
     let payout = 0;
 
-    if (outcome === "win") {
+    if (customPayout !== null) {
+      if (!Number.isSafeInteger(customPayout) || customPayout < 0) {
+        throw new Error("INVALID_PAYOUT");
+      }
+
+      payout = customPayout;
+    } else if (outcome === "win") {
       payout = game.stake * 2;
     } else if (outcome === "draw") {
       payout = game.stake;

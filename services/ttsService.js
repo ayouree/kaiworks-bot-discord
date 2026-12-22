@@ -264,8 +264,6 @@ export function enqueueTTSMessage(message) {
 
   session.queue.push(ttsText);
 
-  console.log("[KaiWorks TTS] Message added to queue:", ttsText);
-
   processQueue(session);
 }
 

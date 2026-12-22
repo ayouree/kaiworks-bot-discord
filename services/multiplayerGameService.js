@@ -53,7 +53,7 @@ export function createChallenge(challengerId, opponentId, gameType, stake) {
     throw new Error("SELF_CHALLENGE");
   }
 
-  if (!["bgk", "dice"].includes(gameType)) {
+  if (!["bgk", "dice", "coinflip"].includes(gameType)) {
     throw new Error("INVALID_GAME_TYPE");
   }
 
@@ -253,7 +253,11 @@ export function submitChoice(gameId, userId, choice) {
     }
 
     const allowed =
-      game.game_type === "bgk" ? ["rock", "paper", "scissors"] : ["roll"];
+      game.game_type === "bgk"
+        ? ["rock", "paper", "scissors"]
+        : game.game_type === "coinflip"
+        ? ["angka", "gambar"]
+        : ["roll"];
 
     if (!allowed.includes(choice)) {
       throw new Error("INVALID_CHOICE");
