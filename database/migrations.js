@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS multiplayer_games (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
 
   game_type TEXT NOT NULL
-    CHECK (game_type IN ('bgk', 'dice')),
+    CHECK (game_type IN ('bgk', 'dice', 'coinflip')),
 
   challenger_id TEXT NOT NULL,
   opponent_id TEXT NOT NULL,
@@ -214,6 +214,63 @@ ON self_roles(guild_id);
   CREATE INDEX IF NOT EXISTS idx_self_roles_panel
   ON self_roles(guild_id, panel_message_id);
 `);
+
+  // Izinkan game_type 'coinflip' pada database lama.
+  const mpTableSql =
+    db
+      .prepare(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'multiplayer_games'"
+      )
+      .get()?.sql ?? "";
+
+  if (mpTableSql && !mpTableSql.includes("'coinflip'")) {
+    db.transaction(() => {
+      db.exec(`
+        ALTER TABLE multiplayer_games RENAME TO multiplayer_games_old;
+
+        CREATE TABLE multiplayer_games (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          game_type TEXT NOT NULL
+            CHECK (game_type IN ('bgk', 'dice', 'coinflip')),
+          challenger_id TEXT NOT NULL,
+          opponent_id TEXT NOT NULL,
+          stake INTEGER NOT NULL CHECK (stake > 0),
+          status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (status IN ('pending', 'active', 'settled')),
+          challenger_choice TEXT DEFAULT NULL,
+          opponent_choice TEXT DEFAULT NULL,
+          outcome TEXT DEFAULT NULL,
+          created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+          expires_at INTEGER NOT NULL,
+          settled_at INTEGER DEFAULT NULL,
+          CHECK (challenger_id <> opponent_id),
+          FOREIGN KEY (challenger_id)
+            REFERENCES economy_users(user_id),
+          FOREIGN KEY (opponent_id)
+            REFERENCES economy_users(user_id)
+        );
+
+        INSERT INTO multiplayer_games (
+          id, game_type, challenger_id, opponent_id, stake, status,
+          challenger_choice, opponent_choice, outcome, created_at,
+          expires_at, settled_at
+        )
+        SELECT
+          id, game_type, challenger_id, opponent_id, stake, status,
+          challenger_choice, opponent_choice, outcome, created_at,
+          expires_at, settled_at
+        FROM multiplayer_games_old;
+
+        DROP TABLE multiplayer_games_old;
+
+        CREATE INDEX IF NOT EXISTS idx_multiplayer_games_status
+        ON multiplayer_games(status);
+
+        CREATE INDEX IF NOT EXISTS idx_multiplayer_games_players
+        ON multiplayer_games(challenger_id, opponent_id);
+      `);
+    })();
+  }
 
   // Recover unfinished games after bot restart.
   const recoverPendingGames = db.transaction(() => {
