@@ -3,6 +3,7 @@ import "dotenv/config";
 import {Client, GatewayIntentBits, ActivityType, Partials} from "discord.js";
 
 import {loadCommands} from "./handlers/commandHandler.js";
+import {registerCommands} from "./registerCommands.js";
 import { loadEvents } from "./handlers/eventHandler.js";
 import {runMigrations} from "./database/migrations.js";
 import { startCleanupService } from "./database/cleanupService.js";
@@ -27,6 +28,7 @@ if (!token) {
 }
 
 await loadCommands(client);
+await registerCommands(client.commandData);
 await loadEvents(client);
 runMigrations();
 startCleanupService();
@@ -55,8 +57,6 @@ function updatePresence() {
     ],
     status: "online",
   });
-
-  console.log(`[KaiWorks] Watching ${totalMembers} Souls`);
 }
 
 client.once("ready", () => {
