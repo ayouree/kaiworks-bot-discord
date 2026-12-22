@@ -1,6 +1,6 @@
 # 🛠️ KaiWorks
 
-**Your Discord Server Helper** — bot Discord all-in-one untuk membangun struktur server dari blueprint, lengkap dengan economy, minigames, self-roles, moderation logs, downloader, TTS, anti-phishing, dan REST API.
+**Your Discord Server Helper** — bot Discord all-in-one untuk membangun struktur server dari blueprint, lengkap dengan economy, minigames, self-roles, moderation logs, TTS, anti-phishing, dan REST API.
 
 ![discord.js](https://img.shields.io/badge/discord.js-14-5865F2?logo=discord&logoColor=white)
 ![Node.js](https://img.shields.io/badge/node.js-18%2B-339933?logo=node.js&logoColor=white)
@@ -47,12 +47,9 @@
 | `/remove-join`, `/remove-leave` | Nonaktifkan log |
 | `/antiphishing setup` | Buat channel jebakan anti-phishing |
 
-### 📥 Downloader & Utility
+### 🧰 Utility
 | Command | Fungsi |
 | --- | --- |
-| `/instagram` | Download Reel, video, atau foto Instagram |
-| `/tiktok` | Download video atau slideshow TikTok |
-| `/youtube` | Download video atau audio YouTube |
 | `/send` | Kirim pesan (dengan lampiran opsional) ke channel tertentu |
 | `/tts` | Atur fitur Text-to-Speech di voice channel |
 | `/help` | Lihat seluruh command yang tersedia |
@@ -190,7 +187,6 @@ kaiworks-bot-discord/
 │   └── server.js
 ├── builders/             # Pembuat role, category, channel, permission
 ├── commands/             # Slash commands
-│   ├── downloader/
 │   ├── economy/
 │   ├── minigames/
 │   ├── moderation/
