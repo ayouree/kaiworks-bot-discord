@@ -276,6 +276,39 @@ export default {
 
           gameCollector.stop("completed");
 
+          // Animasi reveal bertahap.
+          const step1Embed = new EmbedBuilder()
+            .setColor(0x5865f2)
+            .setTitle("✊ Batu Gunting Kertas")
+            .setDescription(
+              `👤 **${challenger.username}** memilih ${choices[current.challenger_choice].emoji} **${choices[current.challenger_choice].name}**\n` +
+                `👤 **${opponent.username}** sedang memilih...`
+            );
+
+          await interaction.editReply({
+            content: `${challenger} vs ${opponent}`,
+            embeds: [step1Embed],
+            components: [],
+          });
+
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+
+          const step2Embed = new EmbedBuilder()
+            .setColor(0x5865f2)
+            .setTitle("✊ Batu Gunting Kertas")
+            .setDescription(
+              `👤 **${challenger.username}** memilih ${choices[current.challenger_choice].emoji} **${choices[current.challenger_choice].name}**\n` +
+                `👤 **${opponent.username}** memilih ${choices[current.opponent_choice].emoji} **${choices[current.opponent_choice].name}**`
+            );
+
+          await interaction.editReply({
+            content: `${challenger} vs ${opponent}`,
+            embeds: [step2Embed],
+            components: [],
+          });
+
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+
           const winnerName =
             outcome === "draw"
               ? "Hasil Seri!"

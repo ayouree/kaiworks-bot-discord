@@ -1,6 +1,7 @@
 import {SlashCommandBuilder, EmbedBuilder} from "discord.js";
 
 import {startFishing, completeFishing} from "../../services/fishingService.js";
+import {FISHING_CONFIG} from "../../config/fishing.js";
 
 export default {
   data: new SlashCommandBuilder()
@@ -37,8 +38,14 @@ export default {
     });
 
     try {
-      // 3. Tunggu selama 3 detik.
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      // 3. Animasi memancing selama 3 detik.
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
+      await interaction.editReply({
+        content: "🐟 **Kail bergerak! Menarik pancingan...**",
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 1500));
 
       // 4. Ambil hasil tangkapan.
       const result = completeFishing(interaction.user.id);
@@ -73,7 +80,7 @@ export default {
           },
           {
             name: "Cooldown",
-            value: "60 detik",
+            value: `${FISHING_CONFIG.COOLDOWN_SECONDS} detik`,
             inline: true,
           }
         )

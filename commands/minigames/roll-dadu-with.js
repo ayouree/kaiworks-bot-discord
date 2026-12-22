@@ -254,6 +254,39 @@ export default {
 
           gameCollector.stop("completed");
 
+          // Animasi reveal bertahap.
+          const step1Embed = new EmbedBuilder()
+            .setColor(0x5865f2)
+            .setTitle("🎲 Roll Dadu")
+            .setDescription(
+              `👤 **${challenger.username}** mendapat ${diceEmoji[challengerDice]} **${challengerDice}**\n` +
+                `👤 **${opponent.username}** sedang melempar dadu...`
+            );
+
+          await interaction.editReply({
+            content: `${challenger} vs ${opponent}`,
+            embeds: [step1Embed],
+            components: [],
+          });
+
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+
+          const step2Embed = new EmbedBuilder()
+            .setColor(0x5865f2)
+            .setTitle("🎲 Roll Dadu")
+            .setDescription(
+              `👤 **${challenger.username}** mendapat ${diceEmoji[challengerDice]} **${challengerDice}**\n` +
+                `👤 **${opponent.username}** mendapat ${diceEmoji[opponentDice]} **${opponentDice}**`
+            );
+
+          await interaction.editReply({
+            content: `${challenger} vs ${opponent}`,
+            embeds: [step2Embed],
+            components: [],
+          });
+
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+
           const winner =
             outcome === "draw"
               ? "Hasil Seri!"

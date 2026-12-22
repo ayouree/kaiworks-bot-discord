@@ -177,6 +177,37 @@ export default {
 
       const settlement = settleGame(game.gameId, outcome);
 
+      // Animasi reveal bertahap.
+      const step1Embed = new EmbedBuilder()
+        .setColor(0x5865f2)
+        .setTitle("✊ Batu Gunting Kertas")
+        .setDescription(
+          `👤 **${interaction.user.username}** memilih ${CHOICES[result].emoji} **${CHOICES[result].name}**\n` +
+            `🤖 **KaiWorks Bot** sedang memilih...`
+        );
+
+      await interaction.editReply({
+        embeds: [step1Embed],
+        components: [],
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      const step2Embed = new EmbedBuilder()
+        .setColor(0x5865f2)
+        .setTitle("✊ Batu Gunting Kertas")
+        .setDescription(
+          `👤 **${interaction.user.username}** memilih ${CHOICES[result].emoji} **${CHOICES[result].name}**\n` +
+            `🤖 **KaiWorks Bot** memilih ${CHOICES[botChoice].emoji} **${CHOICES[botChoice].name}**`
+        );
+
+      await interaction.editReply({
+        embeds: [step2Embed],
+        components: [],
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       const resultText = {
         win: "🎉 **KAMU MENANG!**",
         loss: "💀 **KAMU KALAH!**",

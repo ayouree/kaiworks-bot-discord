@@ -70,6 +70,43 @@ export default {
         6: "⚅",
       };
 
+      // Animasi reveal bertahap.
+      await interaction.editReply({
+        content: "🎲 **Mengocok dadu...**",
+        embeds: [],
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      const step1Embed = new EmbedBuilder()
+        .setColor(0x5865f2)
+        .setTitle("🎲 Roll Dadu")
+        .setDescription(
+          `👤 **${interaction.user.username}** melempar ${diceEmoji[playerDice]} **${playerDice}**\n` +
+            `🤖 **KaiWorks Bot** sedang melempar dadu...`
+        );
+
+      await interaction.editReply({
+        content: null,
+        embeds: [step1Embed],
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      const step2Embed = new EmbedBuilder()
+        .setColor(0x5865f2)
+        .setTitle("🎲 Roll Dadu")
+        .setDescription(
+          `👤 **${interaction.user.username}** melempar ${diceEmoji[playerDice]} **${playerDice}**\n` +
+            `🤖 **KaiWorks Bot** melempar ${diceEmoji[botDice]} **${botDice}**`
+        );
+
+      await interaction.editReply({
+        embeds: [step2Embed],
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       const resultText = {
         win: "🎉 KAMU MENANG!",
         loss: "💀 KAMU KALAH!",
