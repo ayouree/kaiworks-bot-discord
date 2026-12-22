@@ -1,43 +1,59 @@
 import "dotenv/config";
 
+import {pathToFileURL} from "node:url";
 import {REST, Routes} from "discord.js";
 import {runMigrations} from "./database/migrations.js";
 import {loadCommands} from "./handlers/commandHandler.js";
 
-const client = {
-  commands: new Map(),
-  commandData: [],
-};
+export async function registerCommands(commandData) {
+  const token = process.env.DISCORD_TOKEN;
+  const clientId = process.env.CLIENT_ID;
 
-runMigrations();
+  if (!token) {
+    console.error("❌ DISCORD_TOKEN tidak ditemukan.");
+    return false;
+  }
 
-await loadCommands(client);
+  if (!clientId) {
+    console.error("❌ CLIENT_ID tidak ditemukan.");
+    return false;
+  }
 
-const token = process.env.DISCORD_TOKEN;
-const clientId = process.env.CLIENT_ID;
+  const rest = new REST({version: "10"}).setToken(token);
 
-if (!token) {
-  console.error("❌ DISCORD_TOKEN tidak ditemukan.");
-  process.exit(1);
+  try {
+    console.log("🔄 Registering slash commands...");
+
+    await rest.put(Routes.applicationCommands(clientId), {
+      body: commandData,
+    });
+
+    console.log(
+      `✅ Successfully registered ${commandData.length} commands.`
+    );
+
+    return true;
+  } catch (error) {
+    console.error("❌ Failed to register commands:", error);
+    return false;
+  }
 }
 
-if (!clientId) {
-  console.error("❌ CLIENT_ID tidak ditemukan.");
-  process.exit(1);
-}
+const isDirectRun =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-const rest = new REST({version: "10"}).setToken(token);
+if (isDirectRun) {
+  const client = {
+    commands: new Map(),
+    commandData: [],
+  };
 
-try {
-  console.log("🔄 Registering slash commands...");
+  runMigrations();
+  await loadCommands(client);
 
-  await rest.put(Routes.applicationCommands(clientId), {
-    body: client.commandData,
-  });
+  const ok = await registerCommands(client.commandData);
 
-  console.log(
-    `✅ Successfully registered ${client.commandData.length} commands.`
-  );
-} catch (error) {
-  console.error("❌ Failed to register commands:", error);
+  if (!ok) {
+    process.exit(1);
+  }
 }
