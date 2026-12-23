@@ -27,10 +27,12 @@ if (!token) {
   process.exit(1);
 }
 
+// Migrasi harus selesai sebelum command/event dimuat,
+// karena service menyiapkan statement SQL saat module di-import.
+runMigrations();
 await loadCommands(client);
 await registerCommands(client.commandData);
 await loadEvents(client);
-runMigrations();
 startCleanupService();
 startApiServer(client);
 
