@@ -5,6 +5,7 @@ import {
   handleMultiRoleOpen,
   handleMultiRoleSelect,
 } from "../services/selfRoleService.js";
+import {handleFishingPanelButton} from "../services/fishingPanelService.js";
 
 export default {
   name: Events.InteractionCreate,
@@ -47,6 +48,18 @@ export default {
         )
       ) {
         await handleSingleRoleSelect(interaction);
+        return;
+      }
+
+      // =====================================
+      // FISHING PANEL BUTTONS
+      // =====================================
+
+      if (
+        interaction.isButton() &&
+        interaction.customId.startsWith("fishing:")
+      ) {
+        await handleFishingPanelButton(interaction);
         return;
       }
 
