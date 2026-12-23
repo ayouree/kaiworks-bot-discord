@@ -1,6 +1,7 @@
 import {SlashCommandBuilder, MessageFlags} from "discord.js";
 
 import {startTTS, stopTTS, getTTSStatus} from "../../services/ttsService.js";
+import {is247Enabled} from "../../services/voice247Service.js";
 
 export default {
   data: new SlashCommandBuilder()
@@ -22,6 +23,14 @@ export default {
 
     if (action === "start") {
       const member = await interaction.guild.members.fetch(interaction.user.id);
+
+      if (is247Enabled(interaction.guildId)) {
+        return interaction.reply({
+          content:
+            "Mode 24/7 sedang aktif. Matikan dulu dengan `/247 off` sebelum memulai TTS.",
+          flags: MessageFlags.Ephemeral,
+        });
+      }
 
       const voiceChannel = member.voice.channel;
 
