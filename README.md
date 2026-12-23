@@ -36,6 +36,8 @@
 | `/roll-dadu` | Roll dadu melawan bot |
 | `/roll-dadu-with` | Roll dadu dengan taruhan antar user |
 | `/mancing` | Memancing untuk mendapat ikan & item |
+| `/fishing-panel` | Kirim panel fishing sticky (tombol mancing, inventory, jual, saldo) |
+| `/fishing-panel-remove` | Hapus panel fishing sticky dari channel |
 
 ### 👑 Roles & Moderation
 | Command | Fungsi |
@@ -52,6 +54,7 @@
 | --- | --- |
 | `/send` | Kirim pesan (dengan lampiran opsional) ke channel tertentu |
 | `/tts` | Atur fitur Text-to-Speech di voice channel |
+| `/247 on` / `/247 off` | Jaga bot tetap di voice channel 24/7 |
 | `/help` | Lihat seluruh command yang tersedia |
 
 ---
