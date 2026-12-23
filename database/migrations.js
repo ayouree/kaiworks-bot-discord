@@ -186,6 +186,27 @@ CREATE TABLE IF NOT EXISTS self_roles (
 CREATE INDEX IF NOT EXISTS idx_self_roles_guild
 ON self_roles(guild_id);
 
+-- =========================================
+-- FISHING PANEL (STICKY)
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS fishing_panels (
+  channel_id TEXT PRIMARY KEY,
+  guild_id TEXT NOT NULL,
+  message_id TEXT DEFAULT NULL,
+  updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+
+-- =========================================
+-- VOICE 24/7
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS voice_247_channels (
+  guild_id TEXT PRIMARY KEY,
+  channel_id TEXT NOT NULL,
+  updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+
     `);
 
   // Tambahan kolom untuk sistem Single Role Reaction
