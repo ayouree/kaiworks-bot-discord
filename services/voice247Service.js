@@ -8,6 +8,15 @@ import {PermissionFlagsBits} from "discord.js";
 
 import db from "../database/database.js";
 
+// Pastikan tabel ada meski migrasi di environment belum diperbarui.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS voice_247_channels (
+    guild_id TEXT PRIMARY KEY,
+    channel_id TEXT NOT NULL,
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+  );
+`);
+
 // ======================================================
 // DATABASE
 // ======================================================
